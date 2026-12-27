@@ -104,6 +104,11 @@ namespace AlSaqr.Infrastructure.SocialMediaCache
         bool CheckIfInitialPostsCanBeRetrieved(Guid userId);
         //////////////////////////////////////////////////////////////////////////////
 
+        /// FOR YOU FEED (ids only, never post details)
+        void SetInitialForYou(Guid userId, PaginatedResult<Guid> page);
+        PaginatedResult<Guid>? GetInitialForYou(Guid userId);
+        //////////////////////////////////////////////////////////////////////////////
+
         /// POSTS THAT DISPLAY IN MODALS
         void ClearInitialPostsToAdd(Guid userId);
         void SetInitialPostsToAdd(
