@@ -28,6 +28,12 @@ namespace AlSaqr.Data.Repositories.SocialMedia.Impl
             Supabase.Client supabase,
             Guid postId);
 
+        /// <summary>Post details in the order of postIds. Posts that no longer exist are left out.</summary>
+        Task<List<PostDto>> GetPostsInOrder(
+            Supabase.Client supabase,
+            IReadOnlyList<Guid> postIds,
+            CancellationToken ct);
+
         Task<Guid> CreatePost(
             Supabase.Client supabase,
             Guid userId,

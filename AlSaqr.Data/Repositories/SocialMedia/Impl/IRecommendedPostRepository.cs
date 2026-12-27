@@ -1,4 +1,3 @@
-using AlSaqr.Domain.SocialMedia;
 using static AlSaqr.Domain.Utils.Common;
 
 namespace AlSaqr.Data.Repositories.SocialMedia.Impl
@@ -14,12 +13,6 @@ namespace AlSaqr.Data.Repositories.SocialMedia.Impl
             Guid userId,
             int currentPage,
             int itemsPerPage,
-            CancellationToken ct);
-
-        /// <summary>Post details in the order of postIds. Posts that no longer exist are left out.</summary>
-        Task<List<PostDto>> GetPostsInOrder(
-            Supabase.Client supabase,
-            IReadOnlyList<Guid> postIds,
             CancellationToken ct);
     }
 }

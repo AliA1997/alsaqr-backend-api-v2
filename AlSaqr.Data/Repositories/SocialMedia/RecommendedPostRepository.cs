@@ -1,8 +1,6 @@
 using AlSaqr.Data.Entities.SocialMedia;
-using AlSaqr.Data.Entities.SocialMedia.Views;
 using AlSaqr.Data.Helpers;
 using AlSaqr.Data.Repositories.SocialMedia.Impl;
-using AlSaqr.Domain.SocialMedia;
 using static AlSaqr.Domain.Utils.Common;
 using static Supabase.Postgrest.Constants;
 
@@ -44,26 +42,6 @@ namespace AlSaqr.Data.Repositories.SocialMedia
                 .Get(ct);
 
             return new PaginatedResult<Guid>(page.Models.Select(x => x.PostId).ToList(), pagination);
-        }
-
-        public async Task<List<PostDto>> GetPostsInOrder(
-            Supabase.Client supabase,
-            IReadOnlyList<Guid> postIds,
-            CancellationToken ct)
-        {
-            if (postIds.Count == 0)
-                return new List<PostDto>();
-
-            var response = await supabase
-                .From<VwPostDetails>()
-                .Filter("post_id", Operator.In, postIds.Select(id => id.ToString()).ToList())
-                .Get(ct);
-            var postsById = response.Models.ToDictionary(x => x.PostId);
-
-            return postIds
-                .Where(postsById.ContainsKey)
-                .Select(id => new PostDto(postsById[id]))
-                .ToList();
         }
     }
 }

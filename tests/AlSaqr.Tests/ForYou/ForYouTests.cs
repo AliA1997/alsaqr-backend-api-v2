@@ -211,6 +211,7 @@ namespace AlSaqr.Tests.ForYou
             using var response = await Get(token);
 
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+            Assert.Equal("Access token is invalid or expired.", await response.Content.ReadAsStringAsync());
             Assert.Empty(_stub.Requests);
         }
 
