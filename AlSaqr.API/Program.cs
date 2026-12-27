@@ -73,11 +73,25 @@ builder.Services.AddSingleton<Supabase.Client>(sp =>
     return new Supabase.Client(supabaseUrl, supabaseKey, options);
 });
 
+// Bypasses row level security, so it is keyed: only code that asks for it by name gets it.
+builder.Services.AddKeyedSingleton<Supabase.Client>(SupabaseClientKeys.ServiceRole, (_, _) =>
+{
+    var options = new Supabase.SupabaseOptions
+    {
+        AutoConnectRealtime = false,
+        Schema = supabaseSchema!,
+    };
+    return new Supabase.Client(supabaseUrl!, configuration["Supabase:ServiceRoleSecret"], options);
+});
+
 builder.Services.AddSingleton<TokenService>(sp =>
 {
     return new TokenService(jwtSecret);
 });
 
+// Signature-verified caller identity for actions that must know who is asking
+// (specs/video-streaming-online-events.md §0 DEP-2/DEP-3). Same secret TokenService signs with.
+builder.Services.AddSingleton<IAccessTokenVerifier>(_ => new AccessTokenVerifier(jwtSecret!));
 
 builder.Services.AddScoped<ICityRepository, CityRepository>();
 builder.Services.AddScoped<IAttendeeRepository, AttendeeRepository>();
@@ -104,6 +118,7 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<ICommunityMemberRepository, CommunityMemberRepository>();
 builder.Services.AddScoped<IPostRepository, PostRepository>();
 builder.Services.AddScoped<IPostStatusRepository, PostStatusRepository>();
+builder.Services.AddScoped<IRecommendedPostRepository, RecommendedPostRepository>();
 builder.Services.AddScoped<IUserFollowRepository, UserFollowRepository>();
 builder.Services.AddScoped<IListRepository, ListRepository>();
 builder.Services.AddScoped<IListItemRepository, ListItemRepository>();
@@ -210,3 +225,6 @@ app.Lifetime.ApplicationStopping.Register(() =>
 });
 
 app.Run();
+
+// Lets tests boot this exact registration with WebApplicationFactory<Program>.
+public partial class Program { }
